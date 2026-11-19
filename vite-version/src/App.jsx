@@ -432,16 +432,19 @@ function Footer() {
 }
 
 /* ============================== Callback form ============================== */
-// Чтобы заявки приходили в Telegram:
-// 1. Напишите @BotFather в Telegram, команда /newbot, придумайте имя —
-//    получите токен вида 123456789:AAxx... и вставьте его ниже.
-// 2. Откройте чат со своим новым ботом и нажмите «Запустить» (отправьте /start).
-// 3. Узнайте свой chat_id: откройте в браузере
-//    https://api.telegram.org/bot<ТОКЕН>/getUpdates
-//    и найдите там "chat":{"id":123456789 — это ваш chat_id, вставьте его ниже.
-// Пока значения пустые — форма работает в демо-режиме (просто показывает подтверждение).
-const TELEGRAM_BOT_TOKEN = "";
-const TELEGRAM_CHAT_ID = "";
+// Чтобы заявки приходили в мессенджер MAX:
+// 1. Создайте бота: зарегистрируйтесь на dev.max.ru, создайте проект и бота,
+//    получите токен доступа.
+// 2. Узнайте свой user_id в MAX: напишите вашему боту любое сообщение,
+//    затем выполните GET https://platform-api2.max.ru/updates с заголовком
+//    Authorization: <токен> — в последнем сообщении будет
+//    "sender": {"user_id": 123...}.
+// 3. API MAX не принимает запросы прямо из браузера (нет CORS), поэтому
+//    форма отправляет заявку на «передатчик» — Yandex Cloud Function,
+//    который хранит токен и пересылает заявку в MAX. Готовый код функции
+//    и инструкция — в папке max-webhook/. Впишите сюда URL функции.
+// Пока значение пустое — форма работает в демо-режиме (просто показывает подтверждение).
+const MAX_WEBHOOK_URL = "";
 
 function Callback() {
   const [status, setStatus] = React.useState("idle"); // idle | sending | done | error
@@ -467,7 +470,7 @@ function Callback() {
 
     setStatus("sending");
 
-    if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    if (!MAX_WEBHOOK_URL) {
       // демо-режим — имитируем отправку
       setTimeout(() => setStatus("done"), 700);
       return;
@@ -476,23 +479,14 @@ function Callback() {
     const name = form.name.value.trim();
     const phone = form.phone.value.trim();
     const message = form.message.value.trim();
-    const text =
-      "Новая заявка с сайта «Ритуал»\n" +
-      "Имя: " + name + "\n" +
-      "Телефон: " + phone +
-      (message ? "\nКомментарий: " + message : "");
 
     try {
-      const res = await fetch(
-        "https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/sendMessage",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text })
-        }
-      );
-      const data = await res.json().catch(() => ({}));
-      setStatus(res.ok && data.ok ? "done" : "error");
+      const res = await fetch(MAX_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name, phone: phone, message: message })
+      });
+      setStatus(res.ok ? "done" : "error");
     } catch (err) {
       setStatus("error");
     }
