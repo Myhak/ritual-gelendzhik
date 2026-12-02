@@ -4,7 +4,8 @@
 принадлежностей, контакты и интерактивная карта. Тёмная сдержанная
 эстетика, адаптивная вёрстка под телефоны, планшеты и десктоп.
 
-🔗 **Демо:** _добавьте ссылку после деплоя (например, ritual-gelendzhik.website.yandexcloud.net)_
+🔗 **Сайт:** [ritual-gel.ru](https://ritual-gel.ru) (хостинг — Yandex Cloud
+Object Storage + CDN, HTTPS-сертификат Let's Encrypt с автопродлением)
 
 ---
 
@@ -13,30 +14,36 @@
 - **Адаптивный дизайн** — mobile-first, от телефона до широкого экрана
 - **Мобильное меню** — выпадающая навигация с кнопкой быстрого звонка
 - **Реальная Яндекс.Карта** — встроенная карта + переход в Яндекс.Карты и 2ГИС
-- **Форма обратной связи** — «Заказать звонок» с валидацией и подтверждением
-- **Каталог с вкладками** — венки, гробы, корзины
+- **Каталог с вкладками** — венки, гробы, корзины (по 6 позиций)
+- **Микроанимации** — появление карточек при смене вкладки, hover-эффекты
+  в шапке, кнопках и карточках, плавный скролл по якорям
 - **Страница загрузки** и **страница ошибки 404** в едином стиле
+- **SEO** — статический контент для роботов в `index.html`, разметка
+  JSON-LD (FuneralHome), `robots.txt`, `sitemap.xml`, favicon
 - **Доступность** — `noscript`-фолбэк, `aria`-метки, поддержка `prefers-reduced-motion`
 
 ## 🛠 Технологии
 
-- HTML5, CSS3 (Grid, Flexbox, custom properties, media queries)
+- HTML5, CSS3 (Grid, Flexbox, custom properties, media queries, keyframes)
 - React 18 (UMD) + JSX, транспиляция в браузере через Babel Standalone
-- Шрифты: Cormorant Garamond, Manrope, JetBrains Mono (Google Fonts)
+- Шрифты: Cormorant Garamond, Manrope, JetBrains Mono — локально
+  (WOFF2 в `assets/fonts/`, без обращений к Google Fonts)
 - Без сборщика — чистая статика, открывается напрямую в браузере
 
 ## 📁 Структура проекта
 
 ```
 ritual/
-├── index.html        # главная страница (+ экран загрузки)
+├── index.html        # главная страница (+ экран загрузки, SEO-статика, JSON-LD)
 ├── 404.html          # страница ошибки
 ├── css/
 │   └── styles.css    # все стили
 ├── js/
 │   ├── app.jsx       # React-компоненты
 │   └── data.js       # данные услуг и каталога
-├── assets/           # изображения (фото товаров и т.п.)
+├── assets/           # favicon, шрифты (fonts/), медиафайлы
+├── robots.txt        # правила для поисковых роботов
+├── sitemap.xml       # карта сайта
 ├── vite-version/     # та же страница со сборкой Vite (см. её README)
 ├── README.md
 ├── .gitignore
@@ -66,26 +73,27 @@ npx serve
 
 ## ☁️ Деплой
 
-Подойдёт любой статический хостинг. Загрузите содержимое репозитория целиком.
+Сайт уже развёрнут: бакет `ritual-gelendzhik` в Yandex Object Storage
+(режим «Хостинг», главная `index.html`, ошибка `404.html`) + CDN с
+доменом `ritual-gel.ru`. Обновить файлы на хостинге:
 
-- **Yandex Cloud Object Storage** — включите режим «Хостинг», главная страница `index.html`, страница ошибки `404.html`
-- **GitHub Pages** — Settings → Pages → деплой из ветки `main`
-- **Netlify / Cloudflare Pages** — перетащите папку проекта
+```bash
+yc storage s3 cp index.html s3://ritual-gelendzhik/index.html --content-type "text/html; charset=utf-8"
+yc storage s3 cp --recursive css s3://ritual-gelendzhik/css
+yc storage s3 cp --recursive js  s3://ritual-gelendzhik/js
+```
+
+Подойдёт и любой другой статический хостинг (GitHub Pages,
+Netlify / Cloudflare Pages) — загрузите содержимое репозитория целиком.
 
 ## 🗺 Что можно улучшить дальше
 
 - [ ] Заменить заглушки товаров реальными фотографиями (папка `assets/`)
 - [x] Данные услуг и каталога вынесены в `js/data.js`
 - [x] Подготовлена сборка через Vite (папка `vite-version/`)
-- [x] Добавлена форма обратной связи «Заказать звонок»
 - [x] Подключена реальная Яндекс.Карта
-
-> **Форма обратной связи** при пустых настройках работает в демо-режиме
-> (показывает подтверждение, но никуда не отправляет). Чтобы заявки
-> приходили в мессенджер **MAX**, создайте бота на [dev.max.ru](https://dev.max.ru),
-> разверните «передатчик» (Yandex Cloud Function) по инструкции в папке
-> [`max-webhook/`](max-webhook/README.md) и впишите ссылку на функцию
-> в константу `MAX_WEBHOOK_URL` в начале `js/app.jsx`.
+- [x] Локальные шрифты, favicon, SEO-статика и JSON-LD
+- [x] Свой домен и HTTPS (Yandex Cloud CDN + Certificate Manager)
 
 ## 📞 Контакты магазина
 

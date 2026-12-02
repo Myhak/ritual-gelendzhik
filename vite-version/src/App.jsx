@@ -8,8 +8,7 @@ import { services, productCategories } from "./data.js";
 const NAV_LINKS = [
   { href: "#services", label: "Услуги" },
   { href: "#catalog", label: "Каталог" },
-  { href: "#location", label: "Контакты" },
-  { href: "#callback", label: "Заявка" }];
+  { href: "#location", label: "Контакты" }];
 
 
 function Header() {
@@ -288,7 +287,7 @@ function Products() {
 
         <div className="products-grid">
           {cat.items.map((p, i) =>
-          <article className="product" key={i}>
+          <article className="product" key={cat.id + "-" + i}>
               <div className="product__img">
                 <div className="product__img-bg"></div>
                 <div className="product__img-icon">
@@ -303,7 +302,7 @@ function Products() {
                   <span className="product__price">
                     <span className="product__price-from">от</span>{p.price} ₽
                   </span>
-                  <a href="#callback" className="product__more">Подробнее →</a>
+                  <a href="tel:+79283311941" className="product__more">Подробнее →</a>
                 </div>
               </div>
             </article>
@@ -431,141 +430,6 @@ function Footer() {
 
 }
 
-/* ============================== Callback form ============================== */
-// Чтобы заявки приходили в мессенджер MAX:
-// 1. Создайте бота: зарегистрируйтесь на dev.max.ru, создайте проект и бота,
-//    получите токен доступа.
-// 2. Узнайте свой user_id в MAX: напишите вашему боту любое сообщение,
-//    затем выполните GET https://platform-api2.max.ru/updates с заголовком
-//    Authorization: <токен> — в последнем сообщении будет
-//    "sender": {"user_id": 123...}.
-// 3. API MAX не принимает запросы прямо из браузера (нет CORS), поэтому
-//    форма отправляет заявку на «передатчик» — Yandex Cloud Function,
-//    который хранит токен и пересылает заявку в MAX. Готовый код функции
-//    и инструкция — в папке max-webhook/. Впишите сюда URL функции.
-// Пока значение пустое — форма работает в демо-режиме (просто показывает подтверждение).
-const MAX_WEBHOOK_URL = "";
-
-function Callback() {
-  const [status, setStatus] = React.useState("idle"); // idle | sending | done | error
-  const [errors, setErrors] = React.useState({});
-
-  function validate(form) {
-    const next = {};
-    const name = form.name.value.trim();
-    const phone = form.phone.value.trim();
-    if (name.length < 2) next.name = "Укажите имя";
-    // простая проверка: хотя бы 10 цифр
-    const digits = phone.replace(/\D/g, "");
-    if (digits.length < 10) next.phone = "Укажите корректный телефон";
-    return next;
-  }
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    const form = e.target;
-    const found = validate(form);
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
-
-    setStatus("sending");
-
-    if (!MAX_WEBHOOK_URL) {
-      // демо-режим — имитируем отправку
-      setTimeout(() => setStatus("done"), 700);
-      return;
-    }
-
-    const name = form.name.value.trim();
-    const phone = form.phone.value.trim();
-    const message = form.message.value.trim();
-
-    try {
-      const res = await fetch(MAX_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name, phone: phone, message: message })
-      });
-      setStatus(res.ok ? "done" : "error");
-    } catch (err) {
-      setStatus("error");
-    }
-  }
-
-  if (status === "done") {
-    return (
-      <section className="section section--callback" id="callback">
-        <div className="container">
-          <div className="callback">
-            <div className="callback__done">
-              <div className="callback__done-mark">✓</div>
-              <h2 className="callback__done-title">Заявка принята</h2>
-              <p className="callback__done-text">
-                Спасибо. Мы перезвоним вам в ближайшее время. Если вопрос срочный —
-                позвоните нам сами, мы на связи круглосуточно.
-              </p>
-              <a href="tel:+79283311941" className="btn btn--primary">+7 928 331-19-41</a>
-            </div>
-          </div>
-        </div>
-      </section>);
-
-  }
-
-  return (
-    <section className="section section--callback" id="callback">
-      <div className="container">
-        <div className="callback">
-          <div className="callback__intro">
-            <div className="eyebrow">05 — обратная связь</div>
-            <h2 className="section-title">Заказать звонок</h2>
-            <p className="section-lede">
-              Оставьте имя и телефон — перезвоним, поможем разобраться и подскажем,
-              что делать дальше. Без навязывания, тактично.
-            </p>
-          </div>
-
-          <form className="callback__form" onSubmit={handleSubmit} noValidate>
-            <label className="field">
-              <span className="field__label">Как к вам обращаться</span>
-              <input
-                className={"field__input" + (errors.name ? " is-error" : "")}
-                type="text" name="name" placeholder="Имя" autoComplete="name" />
-              {errors.name && <span className="field__error">{errors.name}</span>}
-            </label>
-            <label className="field">
-              <span className="field__label">Телефон для связи</span>
-              <input
-                className={"field__input" + (errors.phone ? " is-error" : "")}
-                type="tel" name="phone" placeholder="+7 ___ ___ __ __" autoComplete="tel" />
-              {errors.phone && <span className="field__error">{errors.phone}</span>}
-            </label>
-            <label className="field field--wide">
-              <span className="field__label">Комментарий <span className="field__opt">(необязательно)</span></span>
-              <textarea
-                className="field__input field__textarea"
-                name="message" rows="3" placeholder="Коротко опишите ситуацию"></textarea>
-            </label>
-            <div className="callback__submit">
-              <button type="submit" className="btn btn--primary" disabled={status === "sending"}>
-                {status === "sending" ? "Отправляем…" : "Отправить заявку"}
-                {status !== "sending" && <span className="btn__arrow">→</span>}
-              </button>
-              {status === "error" &&
-              <span className="callback__err">
-                Не удалось отправить. Позвоните нам: +7 928 331-19-41
-              </span>}
-              <p className="callback__note">
-                Нажимая кнопку, вы соглашаетесь на обработку персональных данных.
-              </p>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>);
-
-}
-
 /* ============================== App ============================== */
 function App() {
   return (
@@ -575,7 +439,6 @@ function App() {
       <Services />
       <Products />
       <Location />
-      <Callback />
       <Footer />
     </React.Fragment>);
 
