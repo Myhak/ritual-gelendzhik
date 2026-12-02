@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Замените домен в <loc> на реальный после покупки -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://example.ru/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <loc>https://ritual-gel.ru/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
