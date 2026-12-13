@@ -1093,7 +1093,6 @@ a { color: inherit; text-decoration: none; }
   .products-tabs::-webkit-scrollbar { display: none; }
   .products-tab { padding: 16px 20px; white-space: nowrap; flex: 0 0 auto; }
   .products-grid { grid-template-columns: 1fr; gap: 36px; }
-  .product__img { aspect-ratio: 3/2; }
   .product__name { font-size: 22px; }
 
   /* Location */
@@ -1281,8 +1280,8 @@ html { scroll-behavior: smooth; }
 .product:nth-child(5) { animation-delay: 0.24s; }
 .product:nth-child(6) { animation-delay: 0.3s; }
 .product:hover { transform: translateY(-4px); }
-.product__img-icon { transition: transform 0.3s ease, color 0.3s ease; }
-.product:hover .product__img-icon { transform: scale(1.07); color: var(--accent); }
+.product__placeholder svg { transition: transform 0.3s ease, color 0.3s ease; }
+.product:hover .product__placeholder svg { transform: scale(1.07); color: var(--accent); }
 
 /* кнопки: стрелка сдвигается вправо при наведении */
 .btn__arrow { display: inline-block; transition: transform 0.25s ease; }
