@@ -107,13 +107,10 @@ function Hero() {
               </a>
             </div>
           </div>
-          <div className="hero__visual">
-            <img className="hero__visual-img" src="assets/shop/shop-front.jpg" alt="Магазин «Ритуал» на ул. Островского, 67 А в Геленджике" />
-            <div className="hero__visual-label">
-              <span>{"// ул. Островского, 67 А"}</span>
-              <span>20+ ЛЕТ</span>
-            </div>
-          </div>
+          <figure className="hero__visual">
+            <img className="hero__visual-img" src="assets/shop/shop-front.jpg" width={1600} height={1216} alt="Фасад магазина «Ритуал»" />
+            <figcaption className="hero__visual-caption">ул. Островского, 67 А</figcaption>
+          </figure>
         </div>
       </div>
     </section>);
@@ -179,44 +176,14 @@ function ServiceIcon({ kind }) {
 }
 
 const CERAMIC_PHOTOS = [
-  "assets/ceramics/ceramic-1.jpg",
-  "assets/ceramics/ceramic-2.jpg",
-  "assets/ceramics/ceramic-3.jpg"];
+  { src: "assets/ceramics/ceramic-1.jpg", width: 816, height: 1100 },
+  { src: "assets/ceramics/ceramic-2.jpg", width: 854, height: 1100 },
+  { src: "assets/ceramics/ceramic-3.jpg", width: 794, height: 1100 },
+];
 
-function CeramicModal({ onClose }) {
-  const [photo, setPhoto] = React.useState(0);
-  React.useEffect(() => {
-    document.body.style.overflow = "hidden";
-    function onKey(e) { if (e.key === "Escape") onClose(); }
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);};
-  }, []);
+function ServiceTile({ svc, children }) {
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Примеры керамики для памятников" onClick={onClose}>
-      <div className="modal__box" onClick={(e) => e.stopPropagation()}>
-        <button className="modal__close" aria-label="Закрыть" onClick={onClose}>×</button>
-        <img className="modal__img" src={CERAMIC_PHOTOS[photo]} alt={"Пример фото-керамики для памятника, фото " + (photo + 1) + " из " + CERAMIC_PHOTOS.length} />
-        <div className="modal__nav">
-          <button aria-label="Предыдущее фото" onClick={() => setPhoto((photo + CERAMIC_PHOTOS.length - 1) % CERAMIC_PHOTOS.length)}>←</button>
-          <span>{photo + 1} / {CERAMIC_PHOTOS.length}</span>
-          <button aria-label="Следующее фото" onClick={() => setPhoto((photo + 1) % CERAMIC_PHOTOS.length)}>→</button>
-        </div>
-        <p className="modal__hint">Примеры фото- и металлокерамики, которые мы наносим на памятники</p>
-      </div>
-    </div>);
-
-}
-
-function ServiceTile({ svc, onOpen }) {
-  return (
-    <article
-      className={"svc-tile" + (onOpen ? " svc-tile--clickable" : "")}
-      onClick={onOpen}
-      role={onOpen ? "button" : undefined}
-      tabIndex={onOpen ? 0 : undefined}
-      onKeyDown={onOpen ? (e) => { if (e.key === "Enter") onOpen(); } : undefined}>
+    <article className="svc-tile">
       <div className="svc-tile__top">
         <span className="svc-tile__icon"><ServiceIcon kind={svc.icon} /></span>
         <span className="svc-tile__num">{svc.num}</span>
@@ -230,7 +197,7 @@ function ServiceTile({ svc, onOpen }) {
         )}
       </div>
       }
-      {onOpen && <span className="svc-tile__more">Примеры фото-керамики →</span>}
+      {children}
     </article>);
 
 }
@@ -247,12 +214,39 @@ function Services() {
           до изготовления памятника. Помогаем достойно, тактично и без спешки.
         </p>
         <div className="svc-tiles">
-          {services.map((svc, i) =>
-          <ServiceTile key={i} svc={svc} onOpen={svc.icon === "monument" ? () => setShowCeramics(true) : undefined} />
-          )}
+          {services.map((svc) => (
+            <ServiceTile key={svc.num} svc={svc}>
+              {svc.icon === "monument" && (
+                <button
+                  type="button"
+                  className="btn ceramic-toggle"
+                  aria-expanded={showCeramics}
+                  aria-controls="ceramics"
+                  onClick={() => setShowCeramics((open) => !open)}
+                >
+                  {showCeramics ? "Скрыть примеры" : "Посмотреть примеры"}
+                  <span className="ceramic-toggle__arrow" aria-hidden="true">↓</span>
+                </button>
+              )}
+            </ServiceTile>
+          ))}
         </div>
+        <section className="ceramic-gallery" id="ceramics" aria-labelledby="ceramics-title" hidden={!showCeramics}>
+          <h3 id="ceramics-title">Фото- и металлокерамика</h3>
+          <div className="ceramic-gallery__grid">
+            {CERAMIC_PHOTOS.map(({ src, width, height }, index) => (
+              <img
+                key={src}
+                src={src}
+                width={width}
+                height={height}
+                alt={`Пример керамики для памятника, фото ${index + 1}`}
+                loading="lazy"
+              />
+            ))}
+          </div>
+        </section>
       </div>
-      {showCeramics && <CeramicModal onClose={() => setShowCeramics(false)} />}
     </section>);
 
 }
@@ -293,6 +287,7 @@ function ProductIcon({ kind }) {
 function Products() {
   const [active, setActive] = React.useState(0);
   const cat = productCategories[active];
+  const isWreaths = cat.id === "wreaths";
   return (
     <section className="section" id="catalog">
       <div className="container">
@@ -319,11 +314,11 @@ function Products() {
         <div className="products-grid">
           {cat.items.map((p, i) =>
           <article className="product" key={cat.id + "-" + i}>
-              <div className="product__img">
+              <div className={isWreaths ? "product__img product__img--wreath" : "product__img"}>
                 {p.img
                   ? <img className="product__photo" src={p.img} alt={p.name} loading="lazy" />
                   : <div className="product__img-icon"><ProductIcon kind={cat.id} /></div>}
-                <span className="product__img-tag">{cat.tag} · {String(i + 1).padStart(2, "0")}</span>
+                {!isWreaths && <span className="product__img-tag">{cat.tag} · {String(i + 1).padStart(2, "0")}</span>}
               </div>
               <div className="product__body">
                 <h3 className="product__name">{p.name}</h3>
@@ -344,26 +339,23 @@ function Products() {
 }
 
 const SHOP_PHOTOS = [
-  { src: "assets/shop/shop-inside-1.jpg", alt: "Внутри магазина «Ритуал» — венки и траурные корзины у витрины" },
-  { src: "assets/shop/shop-inside-2.jpg", alt: "Внутри магазина «Ритуал» — ассортимент венков и искусственных цветов" }];
+  { src: "assets/shop/shop-inside-1.jpg", alt: "Венки и траурные корзины у витрины магазина «Ритуал»", width: 1192, height: 1400 },
+  { src: "assets/shop/shop-inside-2.jpg", alt: "Венки и искусственные цветы в торговом зале", width: 1223, height: 1400 },
+];
 
 function ShopGallery() {
-  const [photo, setPhoto] = React.useState(0);
-  const current = SHOP_PHOTOS[photo];
   return (
-    <div className="shop-gallery">
-      <div className="shop-gallery__head">Внутри магазина</div>
-      <div className="shop-gallery__frame">
-        <img key={photo} className="shop-gallery__img" src={current.src} alt={current.alt} loading="lazy" />
-        {SHOP_PHOTOS.length > 1 &&
-        <div className="shop-gallery__nav">
-          <button aria-label="Предыдущее фото" onClick={() => setPhoto((photo + SHOP_PHOTOS.length - 1) % SHOP_PHOTOS.length)}>←</button>
-          <span>{photo + 1} / {SHOP_PHOTOS.length}</span>
-          <button aria-label="Следующее фото" onClick={() => setPhoto((photo + 1) % SHOP_PHOTOS.length)}>→</button>
-        </div>}
+    <section className="section shop-gallery" id="shop" aria-labelledby="shop-title">
+      <div className="container">
+        <h2 className="section-title" id="shop-title">Внутри магазина</h2>
+        <div className="shop-gallery__grid">
+          {SHOP_PHOTOS.map(({ src, alt, width, height }) => (
+            <img key={src} src={src} alt={alt} width={width} height={height} loading="lazy" />
+          ))}
+        </div>
       </div>
-    </div>);
-
+    </section>
+  );
 }
 
 /* ============================== Location ============================== */
@@ -446,7 +438,6 @@ function Location() {
             </div>
           </div>
         </div>
-        <ShopGallery />
       </div>
     </section>);
 
@@ -492,6 +483,7 @@ function App() {
       <Hero />
       <Services />
       <Products />
+      <ShopGallery />
       <Location />
       <Footer />
     </React.Fragment>);

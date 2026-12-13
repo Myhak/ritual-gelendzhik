@@ -456,7 +456,8 @@ a { color: inherit; text-decoration: none; }
 /* hero visual */
 .hero__visual {
   position: relative;
-  aspect-ratio: 4/5;
+  margin: 0;
+  min-width: 0;
   background: var(--panel);
   border: 1px solid var(--line);
 }
@@ -1043,7 +1044,7 @@ a { color: inherit; text-decoration: none; }
   .hero { padding: 110px 0 110px; }
   .hero__grid { grid-template-columns: 1fr; gap: 56px; }
   .hero__title { font-size: 72px; }
-  .hero__visual { aspect-ratio: 16/10; max-width: 560px; }
+  .hero__visual { max-width: 560px; }
   .section { padding: 96px 0; }
   .section-title { font-size: 52px; }
   .location { grid-template-columns: 1fr; }
@@ -1077,7 +1078,7 @@ a { color: inherit; text-decoration: none; }
   .hero__lede { font-size: 16px; margin-bottom: 32px; }
   .hero__cta { gap: 12px; }
   .hero__cta .btn { flex: 1 1 auto; justify-content: center; }
-  .hero__visual { aspect-ratio: 5/4; max-width: none; }
+  .hero__visual { max-width: none; }
   .crest__line { height: 64px; }
   .crest__label { font-size: 15px; }
 
@@ -1312,15 +1313,22 @@ html { scroll-behavior: smooth; }
   .product { animation: none; }
 }
 
-/* ============================================================
-   PHOTO CONTENT (products, shop front/gallery, ceramics modal)
-   ============================================================ */
+/* ====== Shop facade ====== */
+.hero__visual-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hero__visual-caption {
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
 
-/* фасад магазина в hero */
-.hero__visual { border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
-.hero__visual-img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-/* фото в карточках товаров */
+/* ====== Product photos ====== */
 .product__photo {
   position: absolute;
   inset: 0;
@@ -1330,125 +1338,66 @@ html { scroll-behavior: smooth; }
   transition: transform 0.35s ease;
 }
 .product:hover .product__photo { transform: scale(1.05); }
+.product__img--wreath .product__photo {
+  object-fit: contain;
+  padding: clamp(8px, 1.2vw, 18px);
+}
+.product:hover .product__img--wreath .product__photo { transform: none; }
 
-/* плитка услуги с примерами работ */
-.svc-tile--clickable { cursor: pointer; }
-.svc-tile__title { transition: color 0.25s ease; }
-.svc-tile--clickable:hover .svc-tile__title { color: var(--accent); }
-.svc-tile__more {
-  margin-top: 14px;
-  font-family: var(--sans);
+/* ====== Ceramics and shop photos ====== */
+.ceramic-toggle {
+  margin-top: 20px;
+  min-height: 44px;
+  padding: 10px 16px;
   font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  text-align: left;
+}
+.ceramic-toggle__arrow {
+  display: inline-block;
+  margin-left: 4px;
   color: var(--accent);
 }
-
-/* модальное окно с примерами керамики */
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  background: rgba(10, 8, 7, 0.86);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  animation: product-in 0.25s ease backwards;
+.ceramic-toggle[aria-expanded="true"] .ceramic-toggle__arrow { transform: rotate(180deg); }
+.ceramic-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
-.modal__box {
-  position: relative;
-  max-width: 480px;
-  width: 100%;
+.ceramic-gallery {
+  margin-top: clamp(24px, 4vw, 48px);
+  padding: clamp(16px, 3vw, 36px);
   background: var(--bg-2);
-  border: 1px solid var(--line-strong);
-  padding: 20px;
-}
-.modal__img { display: block; width: 100%; max-height: 62vh; object-fit: contain; background: #0c0a09; }
-.modal__close {
-  position: absolute;
-  top: -14px;
-  right: -14px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--accent);
-  background: var(--bg);
-  color: var(--accent);
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-}
-.modal__nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 14px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--text-dim);
-}
-.modal__nav button {
-  background: transparent;
-  border: 1px solid var(--line-strong);
-  color: var(--text);
-  width: 40px;
-  height: 32px;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
-}
-.modal__nav button:hover { border-color: var(--accent); color: var(--accent); }
-.modal__hint { font-size: 13px; color: var(--muted); text-align: center; margin: 12px 0 0; }
-
-/* галерея интерьера в разделе контактов */
-.shop-gallery { margin-top: 56px; }
-.shop-gallery__head {
-  font-family: var(--sans);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 18px;
-}
-.shop-gallery__frame {
-  position: relative;
-  max-width: 720px;
   border: 1px solid var(--line);
-  background: var(--panel);
-  overflow: hidden;
 }
-.shop-gallery__img {
+.ceramic-gallery h3 {
+  margin: 0 0 20px;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.ceramic-gallery__grid, .shop-gallery__grid {
+  display: grid;
+  gap: clamp(12px, 2.5vw, 32px);
+}
+.ceramic-gallery__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shop-gallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ceramic-gallery__grid img, .shop-gallery__grid img {
   display: block;
   width: 100%;
-  max-height: 440px;
-  object-fit: cover;
-  animation: product-in 0.4s ease backwards;
-}
-.shop-gallery__nav {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(20, 17, 15, 0.85);
+  height: auto;
+  object-fit: contain;
   border: 1px solid var(--line);
-  padding: 6px 10px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--text-dim);
+  background: var(--panel);
 }
-.shop-gallery__nav button {
-  background: transparent;
-  border: none;
-  color: var(--text);
-  font-size: 15px;
-  cursor: pointer;
-  transition: color 0.2s ease;
+.ceramic-gallery__grid img { aspect-ratio: 4 / 5; }
+.shop-gallery {
+  border-top: 1px solid var(--line);
+  background: var(--bg-2);
 }
-.shop-gallery__nav button:hover { color: var(--accent); }
+.shop-gallery .section-title { margin-bottom: clamp(24px, 4vw, 40px); }
+.shop-gallery__grid img { aspect-ratio: 7 / 8; }
 
 @media (max-width: 560px) {
-  .modal__box { padding: 12px; }
-  .shop-gallery__img { max-height: 320px; }
+  .ceramic-gallery__grid, .shop-gallery__grid { grid-template-columns: minmax(0, 1fr); }
 }
