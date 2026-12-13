@@ -108,18 +108,9 @@ function Hero() {
             </div>
           </div>
           <div className="hero__visual">
-            <div className="hero__visual-inner"></div>
-            <div className="hero__visual-crest">
-              <div className="crest">
-                <div className="crest__line"></div>
-                <div className="crest__diamond"></div>
-                <div className="crest__label">in memoriam</div>
-                <div className="crest__diamond"></div>
-                <div className="crest__line"></div>
-              </div>
-            </div>
+            <img className="hero__visual-img" src="assets/shop/shop-front.jpg" alt="Магазин «Ритуал» на ул. Островского, 67 А в Геленджике" />
             <div className="hero__visual-label">
-              <span>{"// ритуальный магазин"}</span>
+              <span>{"// ул. Островского, 67 А"}</span>
               <span>20+ ЛЕТ</span>
             </div>
           </div>
@@ -187,9 +178,45 @@ function ServiceIcon({ kind }) {
 
 }
 
-function ServiceTile({ svc }) {
+const CERAMIC_PHOTOS = [
+  "assets/ceramics/ceramic-1.jpg",
+  "assets/ceramics/ceramic-2.jpg",
+  "assets/ceramics/ceramic-3.jpg"];
+
+function CeramicModal({ onClose }) {
+  const [photo, setPhoto] = React.useState(0);
+  React.useEffect(() => {
+    document.body.style.overflow = "hidden";
+    function onKey(e) { if (e.key === "Escape") onClose(); }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);};
+  }, []);
   return (
-    <article className="svc-tile">
+    <div className="modal" role="dialog" aria-modal="true" aria-label="Примеры керамики для памятников" onClick={onClose}>
+      <div className="modal__box" onClick={(e) => e.stopPropagation()}>
+        <button className="modal__close" aria-label="Закрыть" onClick={onClose}>×</button>
+        <img className="modal__img" src={CERAMIC_PHOTOS[photo]} alt={"Пример фото-керамики для памятника, фото " + (photo + 1) + " из " + CERAMIC_PHOTOS.length} />
+        <div className="modal__nav">
+          <button aria-label="Предыдущее фото" onClick={() => setPhoto((photo + CERAMIC_PHOTOS.length - 1) % CERAMIC_PHOTOS.length)}>←</button>
+          <span>{photo + 1} / {CERAMIC_PHOTOS.length}</span>
+          <button aria-label="Следующее фото" onClick={() => setPhoto((photo + 1) % CERAMIC_PHOTOS.length)}>→</button>
+        </div>
+        <p className="modal__hint">Примеры фото- и металлокерамики, которые мы наносим на памятники</p>
+      </div>
+    </div>);
+
+}
+
+function ServiceTile({ svc, onOpen }) {
+  return (
+    <article
+      className={"svc-tile" + (onOpen ? " svc-tile--clickable" : "")}
+      onClick={onOpen}
+      role={onOpen ? "button" : undefined}
+      tabIndex={onOpen ? 0 : undefined}
+      onKeyDown={onOpen ? (e) => { if (e.key === "Enter") onOpen(); } : undefined}>
       <div className="svc-tile__top">
         <span className="svc-tile__icon"><ServiceIcon kind={svc.icon} /></span>
         <span className="svc-tile__num">{svc.num}</span>
@@ -203,11 +230,13 @@ function ServiceTile({ svc }) {
         )}
       </div>
       }
+      {onOpen && <span className="svc-tile__more">Примеры фото-керамики →</span>}
     </article>);
 
 }
 
 function Services() {
+  const [showCeramics, setShowCeramics] = React.useState(false);
   return (
     <section className="section" id="services">
       <div className="container">
@@ -219,7 +248,7 @@ function Services() {
         </p>
         <div className="svc-tiles">
           {services.map((svc, i) =>
-          <ServiceTile key={i} svc={svc} />
+          <ServiceTile key={i} svc={svc} onOpen={svc.icon === "monument" ? () => setShowCeramics(true) : undefined} />
           )}
         </div>
       </div>
@@ -290,10 +319,9 @@ function Products() {
           {cat.items.map((p, i) =>
           <article className="product" key={cat.id + "-" + i}>
               <div className="product__img">
-                <div className="product__img-bg"></div>
-                <div className="product__img-icon">
-                  <ProductIcon kind={cat.id} />
-                </div>
+                {p.img
+                  ? <img className="product__photo" src={p.img} alt={p.name} loading="lazy" />
+                  : <div className="product__img-icon"><ProductIcon kind={cat.id} /></div>}
                 <span className="product__img-tag">{cat.tag} · {String(i + 1).padStart(2, "0")}</span>
               </div>
               <div className="product__body">
@@ -310,7 +338,31 @@ function Products() {
           )}
         </div>
       </div>
+      {showCeramics && <CeramicModal onClose={() => setShowCeramics(false)} />}
     </section>);
+
+}
+
+const SHOP_PHOTOS = [
+  { src: "assets/shop/shop-inside-1.jpg", alt: "Внутри магазина «Ритуал» — венки и траурные корзины у витрины" },
+  { src: "assets/shop/shop-inside-2.jpg", alt: "Внутри магазина «Ритуал» — ассортимент венков и искусственных цветов" }];
+
+function ShopGallery() {
+  const [photo, setPhoto] = React.useState(0);
+  const current = SHOP_PHOTOS[photo];
+  return (
+    <div className="shop-gallery">
+      <div className="shop-gallery__head">Внутри магазина</div>
+      <div className="shop-gallery__frame">
+        <img key={photo} className="shop-gallery__img" src={current.src} alt={current.alt} loading="lazy" />
+        {SHOP_PHOTOS.length > 1 &&
+        <div className="shop-gallery__nav">
+          <button aria-label="Предыдущее фото" onClick={() => setPhoto((photo + SHOP_PHOTOS.length - 1) % SHOP_PHOTOS.length)}>←</button>
+          <span>{photo + 1} / {SHOP_PHOTOS.length}</span>
+          <button aria-label="Следующее фото" onClick={() => setPhoto((photo + 1) % SHOP_PHOTOS.length)}>→</button>
+        </div>}
+      </div>
+    </div>);
 
 }
 
@@ -394,6 +446,7 @@ function Location() {
             </div>
           </div>
         </div>
+        <ShopGallery />
       </div>
     </section>);
 
