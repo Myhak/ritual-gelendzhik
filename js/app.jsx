@@ -107,10 +107,9 @@ function Hero() {
               </a>
             </div>
           </div>
-          <figure className="hero__visual">
+          <div className="hero__visual">
             <img className="hero__visual-img" src="assets/shop/shop-front.jpg" width={1600} height={1216} alt="Фасад магазина «Ритуал»" />
-            <figcaption className="hero__visual-caption">ул. Островского, 67 А</figcaption>
-          </figure>
+          </div>
         </div>
       </div>
     </section>);
@@ -287,7 +286,6 @@ function ProductIcon({ kind }) {
 function Products() {
   const [active, setActive] = React.useState(0);
   const cat = productCategories[active];
-  const isWreaths = cat.id === "wreaths";
   return (
     <section className="section" id="catalog">
       <div className="container">
@@ -314,11 +312,12 @@ function Products() {
         <div className="products-grid">
           {cat.items.map((p, i) =>
           <article className="product" key={cat.id + "-" + i}>
-              <div className={isWreaths ? "product__img product__img--wreath" : "product__img"}>
-                {p.img
-                  ? <img className="product__photo" src={p.img} alt={p.name} loading="lazy" />
-                  : <div className="product__img-icon"><ProductIcon kind={cat.id} /></div>}
-                {!isWreaths && <span className="product__img-tag">{cat.tag} · {String(i + 1).padStart(2, "0")}</span>}
+              <div className="product__media">
+                {p.img ? (
+                  <img className="product__photo" src={p.img} alt={p.name} loading="lazy" />
+                ) : (
+                  <div className="product__placeholder"><ProductIcon kind={cat.id} /></div>
+                )}
               </div>
               <div className="product__body">
                 <h3 className="product__name">{p.name}</h3>
@@ -347,7 +346,12 @@ function ShopGallery() {
   return (
     <section className="section shop-gallery" id="shop" aria-labelledby="shop-title">
       <div className="container">
-        <h2 className="section-title" id="shop-title">Внутри магазина</h2>
+        <div className="shop-gallery__heading">
+          <h2 className="section-title" id="shop-title">Внутри магазина</h2>
+          <a className="btn shop-gallery__link" href="#location">
+            Как нас найти <span className="btn__arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
         <div className="shop-gallery__grid">
           {SHOP_PHOTOS.map(({ src, alt, width, height }) => (
             <img key={src} src={src} alt={alt} width={width} height={height} loading="lazy" />
