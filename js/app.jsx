@@ -283,6 +283,23 @@ function ProductIcon({ kind }) {
 
 }
 
+function ProductPhoto({ item }) {
+  const photo = <img className="product__photo" src={item.img} alt={item.name} loading="lazy" />;
+  if (!item.crop) return photo;
+
+  const { width, height, left = 0, right = 0, top = 0, bottom = 0 } = item.crop;
+  const frameWidth = width - left - right;
+  const frameHeight = height - top - bottom;
+  const frameStyle = {
+    "--frame-ratio": frameWidth / frameHeight,
+    "--photo-width": `${100 * width / frameWidth}%`,
+    "--photo-left": `${-100 * left / frameWidth}%`,
+    "--photo-top": `${-100 * top / frameHeight}%`,
+  };
+
+  return <div className="product__photo-frame" style={frameStyle}>{photo}</div>;
+}
+
 function Products() {
   const [active, setActive] = React.useState(0);
   const cat = productCategories[active];
@@ -314,7 +331,7 @@ function Products() {
           <article className="product" key={cat.id + "-" + i}>
               <div className="product__media">
                 {p.img ? (
-                  <img className="product__photo" src={p.img} alt={p.name} loading="lazy" />
+                  <ProductPhoto item={p} />
                 ) : (
                   <div className="product__placeholder"><ProductIcon kind={cat.id} /></div>
                 )}
