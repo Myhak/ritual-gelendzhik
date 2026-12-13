@@ -11,10 +11,12 @@ Object Storage + CDN, HTTPS-сертификат Let's Encrypt с автопро
 
 ## ✨ Возможности
 
-- **Адаптивный дизайн** — mobile-first, от телефона до широкого экрана
-- **Мобильное меню** — выпадающая навигация с кнопкой быстрого звонка
-- **Реальная Яндекс.Карта** — встроенная карта + переход в Яндекс.Карты и 2ГИС
-- **Каталог с вкладками** — венки, гробы, корзины (по 6 позиций)
+- **Адаптивная вёрстка** для телефонов, планшетов и компьютеров
+- **Мобильная шапка** с кнопкой звонка рядом с кнопкой меню
+- **Каталог** с фотографиями товаров целиком. В нём 13 венков и 5 позиций во вкладке «Гробы»
+- **Галерея фото- и металлокерамики**, которая раскрывается в разделе услуг
+- **«Внутри магазина»** с фотографиями торгового зала и ссылкой «Как нас найти»
+- **Контакты** со встроенной Яндекс Картой и ссылками на Яндекс Карты и 2ГИС
 - **Микроанимации** — появление карточек при смене вкладки, hover-эффекты
   в шапке, кнопках и карточках, плавный скролл по якорям
 - **Страница загрузки** и **страница ошибки 404** в едином стиле
@@ -28,7 +30,7 @@ Object Storage + CDN, HTTPS-сертификат Let's Encrypt с автопро
 - React 18 (UMD) + JSX, транспиляция в браузере через Babel Standalone
 - Шрифты: Cormorant Garamond, Manrope, JetBrains Mono — локально
   (WOFF2 в `assets/fonts/`, без обращений к Google Fonts)
-- Без сборщика — чистая статика, открывается напрямую в браузере
+- Для опубликованной версии сборка не требуется. JSX загружается по HTTP и компилируется в браузере
 
 ## 📁 Структура проекта
 
@@ -50,10 +52,8 @@ ritual/
 └── LICENSE
 ```
 
-> **Две версии.** Корневая — статика без сборки, грузится на хостинг как
-> есть. `vite-version/` — «продакшен» со сборкой Vite (быстрее, как в
-> настоящих React-проектах). Начните с корневой; переходите на Vite, когда
-> будете готовы.
+На `ritual-gel.ru` опубликована корневая версия. В `vite-version/` находится
+отдельный вариант со сборкой через Vite.
 
 ## 🚀 Запуск локально
 
@@ -73,27 +73,25 @@ npx serve
 
 ## ☁️ Деплой
 
-Сайт уже развёрнут: бакет `ritual-gelendzhik` в Yandex Object Storage
-(режим «Хостинг», главная `index.html`, ошибка `404.html`) + CDN с
-доменом `ritual-gel.ru`. Обновить файлы на хостинге:
+Корневые файлы сайта публикуются в бакете `ritual-gelendzhik` в Yandex Object
+Storage. Главная страница — `index.html`, страница ошибки — `404.html`.
+Домен `ritual-gel.ru` обслуживается через Cloud CDN.
+
+1. Загрузите изменённые стили, скрипты, данные и фотографии, сохраняя их пути в бакете.
+2. Обновите параметр `v` в `index.html` для каждого изменённого файла среди
+   `css/styles.css`, `js/app.jsx` и `js/data.js`. Например, используйте первые 8
+   символов хэша содержимого из `git hash-object --no-filters -- js/data.js`.
+3. Загрузите `index.html` последним. Затем откройте сайт заново и проверьте
+   каталог на телефоне. Сейчас в нём две вкладки с фотографиями.
+
+Для загрузки файлов используйте настроенный профиль Yandex Cloud CLI.
 
 ```bash
-yc storage s3 cp index.html s3://ritual-gelendzhik/index.html --content-type "text/html; charset=utf-8"
-yc storage s3 cp --recursive css s3://ritual-gelendzhik/css
-yc storage s3 cp --recursive js  s3://ritual-gelendzhik/js
+yc storage s3api put-object --bucket ritual-gelendzhik --key css/styles.css --body css/styles.css --content-type "text/css; charset=utf-8" --cache-control "no-cache"
+yc storage s3api put-object --bucket ritual-gelendzhik --key js/data.js --body js/data.js --content-type "text/javascript; charset=utf-8" --cache-control "no-cache"
+yc storage s3api put-object --bucket ritual-gelendzhik --key js/app.jsx --body js/app.jsx --content-type "text/javascript; charset=utf-8" --cache-control "no-cache"
+yc storage s3api put-object --bucket ritual-gelendzhik --key index.html --body index.html --content-type "text/html; charset=utf-8" --cache-control "no-cache"
 ```
-
-Подойдёт и любой другой статический хостинг (GitHub Pages,
-Netlify / Cloudflare Pages) — загрузите содержимое репозитория целиком.
-
-## 🗺 Что можно улучшить дальше
-
-- [ ] Заменить заглушки товаров реальными фотографиями (папка `assets/`)
-- [x] Данные услуг и каталога вынесены в `js/data.js`
-- [x] Подготовлена сборка через Vite (папка `vite-version/`)
-- [x] Подключена реальная Яндекс.Карта
-- [x] Локальные шрифты, favicon, SEO-статика и JSON-LD
-- [x] Свой домен и HTTPS (Yandex Cloud CDN + Certificate Manager)
 
 ## 📞 Контакты магазина
 

@@ -346,6 +346,7 @@ function ShopGallery() {
   return (
     <section className="section shop-gallery" id="shop" aria-labelledby="shop-title">
       <div className="container">
+        <div className="eyebrow">Фотогалерея</div>
         <div className="shop-gallery__heading">
           <h2 className="section-title" id="shop-title">Внутри магазина</h2>
           <a className="btn shop-gallery__link" href="#location">
