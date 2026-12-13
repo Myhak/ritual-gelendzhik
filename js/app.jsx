@@ -252,6 +252,7 @@ function Services() {
           )}
         </div>
       </div>
+      {showCeramics && <CeramicModal onClose={() => setShowCeramics(false)} />}
     </section>);
 
 }
@@ -338,7 +339,6 @@ function Products() {
           )}
         </div>
       </div>
-      {showCeramics && <CeramicModal onClose={() => setShowCeramics(false)} />}
     </section>);
 
 }
