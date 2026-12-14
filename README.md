@@ -47,6 +47,7 @@ ritual/
 ├── robots.txt        # правила для поисковых роботов
 ├── sitemap.xml       # карта сайта
 ├── vite-version/     # та же страница со сборкой Vite (см. её README)
+├── scripts/publish.py # публикация и автоматические версии ресурсов
 ├── README.md
 ├── .gitignore
 └── LICENSE
@@ -73,25 +74,24 @@ npx serve
 
 ## ☁️ Деплой
 
-Корневые файлы сайта публикуются в бакете `ritual-gelendzhik` в Yandex Object
-Storage. Главная страница — `index.html`, страница ошибки — `404.html`.
-Домен `ritual-gel.ru` обслуживается через Cloud CDN.
+Сайт `ritual-gel.ru` обслуживается через Cloud CDN. Файлы корневой версии
+публикуются в бакете `ritual-gelendzhik` в Yandex Object Storage.
 
-1. Загрузите изменённые стили, скрипты, данные и фотографии, сохраняя их пути в бакете.
-2. Обновите параметр `v` в `index.html` для каждого изменённого файла среди
-   `css/styles.css`, `js/app.jsx` и `js/data.js`. Например, используйте первые 8
-   символов хэша содержимого из `git hash-object --no-filters -- js/data.js`.
-3. Загрузите `index.html` последним. Затем откройте сайт заново и проверьте
-   каталог на телефоне. Сейчас в нём две вкладки с фотографиями.
-
-Для загрузки файлов используйте настроенный профиль Yandex Cloud CLI.
+Из корня репозитория запустите команду. Нужны Python 3.10+ и настроенный
+профиль Yandex Cloud CLI с правом записи в бакет.
 
 ```bash
-yc storage s3api put-object --bucket ritual-gelendzhik --key css/styles.css --body css/styles.css --content-type "text/css; charset=utf-8" --cache-control "no-cache"
-yc storage s3api put-object --bucket ritual-gelendzhik --key js/data.js --body js/data.js --content-type "text/javascript; charset=utf-8" --cache-control "no-cache"
-yc storage s3api put-object --bucket ritual-gelendzhik --key js/app.jsx --body js/app.jsx --content-type "text/javascript; charset=utf-8" --cache-control "no-cache"
-yc storage s3api put-object --bucket ritual-gelendzhik --key index.html --body index.html --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+python scripts/publish.py
 ```
+
+Скрипт рассчитывает версии по содержимому файлов. Он подставляет их в ссылки
+на стили, скрипты, данные каталога и изображения при публикации. Если поменять
+фотографию, её адрес обновится вместе с версией файла, который на неё
+ссылается. В исходниках параметры `v` добавлять вручную не нужно.
+
+Скрипт загружает изменившиеся файлы сайта. HTML публикуется после ресурсов.
+Чтобы посмотреть список файлов перед загрузкой, запустите
+`python scripts/publish.py --dry-run`.
 
 ## 📞 Контакты магазина
 
