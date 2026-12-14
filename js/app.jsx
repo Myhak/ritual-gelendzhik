@@ -310,7 +310,7 @@ function Products() {
         <h2 className="section-title">Ритуальные принадлежности</h2>
         <p className="section-lede">
           В нашем магазине в Геленджике — венки, гробы, корзины и аксессуары.
-          Всё в наличии.
+          Всё в наличии. Актуальные цены уточняйте в магазине.
         </p>
 
         <div className="products-tabs">
