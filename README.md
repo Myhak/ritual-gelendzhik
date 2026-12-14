@@ -77,8 +77,14 @@ npx serve
 Сайт `ritual-gel.ru` обслуживается через Cloud CDN. Файлы корневой версии
 публикуются в бакете `ritual-gelendzhik` в Yandex Object Storage.
 
-Из корня репозитория запустите команду. Нужны Python 3.10+ и настроенный
-профиль Yandex Cloud CLI с правом записи в бакет.
+Изменения файлов сайта в ветке `main` запускают публикацию в GitHub Actions.
+Ход и результат видны во вкладке [Actions](https://github.com/Myhak/ritual-gelendzhik/actions/workflows/publish.yml).
+Workflow получает краткосрочный токен через OIDC. Переменная репозитория
+`YC_DEPLOY_SERVICE_ACCOUNT_ID` содержит идентификатор сервисного аккаунта
+с правом загрузки в бакет сайта.
+
+Резервная публикация с компьютера доступна из корня репозитория. Для неё
+нужны Python 3.10+ и настроенный профиль Yandex Cloud CLI с правом записи в бакет.
 
 ```bash
 python scripts/publish.py

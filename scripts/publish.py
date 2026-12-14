@@ -2,8 +2,11 @@
 """Publish the static site to Yandex Object Storage."""
 
 import argparse
+from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import md5, sha256
+import json
+import os
 from pathlib import Path
 import posixpath
 import re
@@ -11,12 +14,14 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 
 BUCKET = "ritual-gelendzhik"
 ORIGIN = f"https://storage.yandexcloud.net/{BUCKET}"
+GITHUB_AUDIENCE = "https://github.com/Myhak/ritual-gelendzhik"
+YANDEX_OAUTH = "https://auth.yandex.cloud/oauth/token"
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ("404.html", "index.html")
 CONTENT_TYPES = {
@@ -105,7 +110,49 @@ def is_current(key, body):
         raise
 
 
-def publish(files, dry_run, yc):
+def github_iam_token():
+    account = os.environ.get("YC_DEPLOY_SERVICE_ACCOUNT_ID")
+    if not account:
+        raise ValueError("Set the YC_DEPLOY_SERVICE_ACCOUNT_ID repository variable.")
+
+    try:
+        parts = urlsplit(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"])
+        request_token = os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+    except KeyError as error:
+        raise ValueError("GitHub Actions OIDC requires id-token: write.") from error
+
+    query = [(key, value) for key, value in parse_qsl(parts.query) if key != "audience"]
+    query.append(("audience", GITHUB_AUDIENCE))
+    oidc = Request(urlunsplit(parts._replace(query=urlencode(query))))
+    oidc.add_unredirected_header("Authorization", f"Bearer {request_token}")
+    with urlopen(oidc, timeout=15) as response:
+        subject_token = json.load(response)["value"]
+
+    params = urlencode({
+        "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+        "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
+        "audience": account,
+        "subject_token": subject_token,
+        "subject_token_type": "urn:ietf:params:oauth:token-type:id_token",
+    }).encode("ascii")
+    exchange = Request(YANDEX_OAUTH, data=params, method="POST")
+    with urlopen(exchange, timeout=20) as response:
+        return json.load(response)["access_token"]
+
+
+def upload_with_token(key, body, token):
+    headers = {
+        "Content-Type": CONTENT_TYPES[Path(key).suffix.lower()],
+        "Content-MD5": b64encode(md5(body, usedforsecurity=False).digest()).decode("ascii"),
+        "Cache-Control": "no-cache",
+    }
+    request = Request(f"{ORIGIN}/{quote(key)}", data=body, headers=headers, method="PUT")
+    request.add_unredirected_header("Authorization", f"Bearer {token}")
+    with urlopen(request, timeout=30):
+        pass
+
+
+def publish(files, dry_run, yc, token=None):
     ordered = [key for key in sorted(files) if key not in PAGES] + list(PAGES)
     with ThreadPoolExecutor(max_workers=8) as pool:
         matches = pool.map(is_current, ordered, (files[key] for key in ordered))
@@ -118,6 +165,12 @@ def publish(files, dry_run, yc):
     if dry_run:
         for key in changed:
             print(f"Would upload {key}")
+        return
+
+    if token:
+        for key in changed:
+            print(f"Uploading {key}", flush=True)
+            upload_with_token(key, files[key], token)
         return
 
     with TemporaryDirectory(prefix="ritual-release-") as temp:
@@ -137,12 +190,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="List changed objects without uploading")
     parser.add_argument("--yc", default=None, help="Path to the Yandex Cloud CLI executable")
+    parser.add_argument("--github-oidc", action="store_true", help="Authenticate with GitHub Actions OIDC")
     args = parser.parse_args()
     default_yc = Path.home() / "yandex-cloud" / "bin" / "yc.exe"
     yc = args.yc or shutil.which("yc") or (str(default_yc) if default_yc.is_file() else "yc")
     try:
-        publish(build_site(ROOT), args.dry_run, yc)
-    except (OSError, ValueError, URLError, subprocess.CalledProcessError) as error:
+        files = build_site(ROOT)
+        token = github_iam_token() if args.github_oidc and not args.dry_run else None
+        publish(files, args.dry_run, yc, token)
+    except (OSError, ValueError, KeyError, URLError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Publication failed: {error}\n")
 
 

@@ -1,0 +1,41 @@
+name: Publish ritual-gel.ru
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - 404.html
+      - robots.txt
+      - sitemap.xml
+      - assets/**
+      - css/**
+      - js/**
+      - scripts/publish.py
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ritual-gel-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+
+      - name: Publish site
+        env:
+          YC_DEPLOY_SERVICE_ACCOUNT_ID: ${{ vars.YC_DEPLOY_SERVICE_ACCOUNT_ID }}
+        run: python3 scripts/publish.py --github-oidc
